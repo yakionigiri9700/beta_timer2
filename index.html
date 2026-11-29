@@ -239,6 +239,10 @@
       background-color: var(--progress_hover_color);
     }
 
+    .count_button_off {
+      opacity: 0.6;
+    }
+
     #timer_screen {
       position: relative;
       width: 100dvw;
@@ -252,6 +256,11 @@
 
     .flex-end {
       justify-content: flex-end !important;
+      color: var(--md-sys-color-primary);
+    }
+
+    .red {
+      color: red !important;
     }
 
     .timer_control button {
@@ -443,7 +452,7 @@
             <span id="second" class="timer_text">00</span>
           </div>
         </div>
-        <md-switch icons id="toggle"></md-switch>
+        <md-switch icons id="toggle" style="padding:5px;"></md-switch>
         <div id="2" class="up_timer_control">
           <md-filled-button id="Fm" class="button_left">+5分</md-filled-button>
           <md-filled-button id="Om" class="button_center">+1分</md-filled-button>
@@ -547,15 +556,9 @@
     });
 
     function set_timer_count(text) {
-      if (text === 'up' || text === 'down') {
-        timer_count = text;
-      } if (timer_count === 'up') {
-        document.getElementById("count_up_button").style.setProperty("--md-filled-tonal-button-container-color", "#FFDC87");
-        document.getElementById("count_down_button").style.setProperty("--md-filled-tonal-button-container-color", "#91DCFF");
-      } else {
-        document.getElementById("count_up_button").style.setProperty("--md-filled-tonal-button-container-color", "#91DCFF");
-        document.getElementById("count_down_button").style.setProperty("--md-filled-tonal-button-container-color", "#FFDC87");
-      }
+      timer_count = text;
+      document.getElementById("count_up_button").classList.toggle("count_button_off");
+      document.getElementById("count_down_button").classList.toggle("count_button_off");
     }
 
     // 画面の入力欄（Input）の数値を最新の変数と同期する関数
@@ -625,12 +628,12 @@
     // タイマー開始
     function timer_start() {
       if (canvasStartTime !== null) return; // 二重起動を防止
-      
+
       // 手入力された値も含めて設定を読み込み、合計時間を確定する
       load_settings_inputs("total");
       if (total_seconds <= 0) return;
 
-      document.querySelector("#timer_screen_text").style.color = "white";
+      document.querySelector("#timer_screen_text").classList.remove("red");
 
       if (timer_count === "up") {
         second = 0;
@@ -708,17 +711,8 @@
       const btn = document.getElementById("circle_control_button");
 
       cir.classList.toggle("disable");
-
-      // .disableクラスがついているかどうかで判定
-      if (cir.classList.contains("disable")) {
-        // 非表示になったときの色
-        btn.style.setProperty("--md-filled-tonal-button-container-color", "#91DCFF");
-        document.getElementById("timer_screen").classList.add("flex-end");
-      } else {
-        // 表示されているときの色
-        btn.style.setProperty("--md-filled-tonal-button-container-color", "#FFDC87");
-        document.getElementById("timer_screen").classList.remove("flex-end");
-      }
+      btn.classList.toggle("count_button_off");
+      document.getElementById("timer_screen").classList.toggle("flex-end");
     }
 
     function bar_control() {
@@ -726,16 +720,7 @@
       const btn = document.getElementById("bar_control_button");
 
       progress.classList.toggle("disable");
-
-      // .disableクラスがついているかどうかで判定
-      if (progress.classList.contains("disable")) {
-        // 非表示になったときの色
-        btn.style.setProperty("--md-filled-tonal-button-container-color", "#91DCFF");
-      } else {
-        // 表示されているときの色
-        btn.style.setProperty("--md-filled-tonal-button-container-color", "#FFDC87");
-
-      }
+      btn.classList.toggle("count_button_off");
     }
 
     function music_toggle() {
@@ -753,7 +738,7 @@
     const progress_canvas = document.getElementById("progress_canvas");
     const progress_ctx = progress_canvas.getContext('2d');
 
-        function draw(timestamp) {
+    function draw(timestamp) {
       lastTimeStamp = timestamp;
       if (!canvasStartTime) {
         canvasStartTime = timestamp - (pausedElapsedTime * 1000);
@@ -784,7 +769,7 @@
 
       if (timer_count === "up") {
         if (now_seconds >= total_seconds) {
-          document.getElementById("timer_screen_text").style.color = "red";
+          document.getElementById("timer_screen_text").classList.add("red");
           if (music === "on") audio.play();
           canvasStartTime = null;
           pausedElapsedTime = 0;
@@ -809,7 +794,7 @@
         }
       } else {
         if (now_seconds <= 0) {
-          document.getElementById("timer_screen_text").style.color = "red";
+          document.getElementById("timer_screen_text").classList.add("red");
           if (music === "on") audio.play();
           canvasStartTime = null;
           pausedElapsedTime = 0;
@@ -840,7 +825,7 @@
       animationId = requestAnimationFrame(draw);
     }
 
-        const dpr = window.devicePixelRatio || 1;
+    const dpr = window.devicePixelRatio || 1;
 
     function resizeCanvases() {
       // 円形Canvas
@@ -857,8 +842,6 @@
     }
 
     window.addEventListener("resize", resizeCanvases);
-
-    // 初期化時と画面サイズ変更時に呼ぶ（draw() 毎フレームでは呼ば
   </script>
 </body>
 
