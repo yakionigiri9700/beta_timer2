@@ -782,6 +782,9 @@
         } else {
           offset = (100 * Math.PI) * progress;
           document.getElementById("circle").style.strokeDashoffset = offset;
+
+          progressWidth = window.getComputedStyle(document.getElementById("progress")).getPropertyValue('width') * progress;
+          document.getElemntById("progress").style.width = progressWidth;
           now_seconds = parseInt(elapsedTime);
         }
       } else {
