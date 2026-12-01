@@ -109,6 +109,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      padding: 5px;
     }
 
     button {
@@ -181,6 +182,7 @@
     .count_button {
       flex: 1;
       height: auto;
+      padding: 5px;
     }
 
     .container-flex {
@@ -321,18 +323,19 @@
       margin: 0 auto;
     }
 
-    #progress {
+    #progressBackground {
       width: var(--progress_canvas_width);
       height: var(--progress_canvas_height);
       border-radius: 6px;
       margin: 0 auto 20px auto;
       background-color: var(--md-sys-color-secondary-container);
+      overflow: hidden;
     }
 
-    #progress_canvas {
+    #progress {
+      background-color: var(--md-sys-color-primary);
       width: 100%;
       height: 100%;
-      border-radius: 6px;
     }
 
     /*.progress_background {
@@ -372,6 +375,17 @@
       height: 100%;
     }
 
+    #circle {
+      stroke-dasharray: calc((50 * 2) * 3.14);
+      stroke-dashoffset: 0;
+      stroke: var(--md-sys-color-primary);
+    }
+
+    #circleSvg {
+      transform: rotate(-90deg);
+      stroke-width: 100px;
+    }
+
     #pause_button {
       position: absolute;
       right: 1%;
@@ -386,7 +400,7 @@
     }
 
     #timer_screen_text {
-      color: white;
+      color: var(--md-sys-color-on-surface);
       text-align: center;
       font-size: 32dvw;
       font-weight: bold;
@@ -476,10 +490,14 @@
 
   <div id="timer_screen" class="disable">
     <div id="timer_circle">
-      <canvas id="circle_canvas" width="800" height="800"></canvas>
+      <div>
+        <svg id="circleSvg" viewBox="0 0 200 200">
+          <circle id="circle" cx="100" cy="100" r="50" fill="transparent" />
+        </svg>
+      </div>
     </div>
-    <div id="progress">
-      <canvas id="progress_canvas" width="800" height="100"></canvas>
+    <div id="progressBackground">
+      <div id="progress"></div>
     </div>
     <div class="timer_screen_text">
       <span id="timer_screen_text"></span>
@@ -646,7 +664,6 @@
 
       document.querySelector("#settings_screen").classList.replace("enable", "disable");
       document.getElementById("timer_screen").classList.replace("disable", "enable");
-      resizeCanvases();
     }
 
     // リセット
@@ -716,7 +733,7 @@
     }
 
     function bar_control() {
-      const progress = document.getElementById("progress");
+      const progress = document.getElementById("progressBackground");
       const btn = document.getElementById("bar_control_button");
 
       progress.classList.toggle("disable");
@@ -733,10 +750,12 @@
       }
     }
 
-    const circle_canvas = document.getElementById("circle_canvas");
-    const circle_ctx = circle_canvas.getContext('2d');
-    const progress_canvas = document.getElementById("progress_canvas");
-    const progress_ctx = progress_canvas.getContext('2d');
+
+    let offset = 0;
+    const getLength = radius => (radius * 2) * Math.PI; // 関数 "円の周の長さを計算する"
+    const getStep = (length, time) => length / time;//関数 "移動距離を計算する"
+
+    let progressWidth = parseFloat(window.getComputedStyle(document.getElementById("progressBackground")).getPropertyValue("width"));
 
     function draw(timestamp) {
       lastTimeStamp = timestamp;
@@ -744,28 +763,19 @@
         canvasStartTime = timestamp - (pausedElapsedTime * 1000);
       }
 
-      let elapsedTime = (timestamp - canvasStartTime) / 1000;
-      let progress = 1.0 - (elapsedTime / total_seconds);
+      let elapsedTime = (timestamp - canvasStartTime) / 1000;// 経過秒数を計算
+      let progress = 1.0 - (elapsedTime / total_seconds);// ダウンの時の割合
       if (progress < 0) progress = 0;
 
-      // 論理サイズ（CSSピクセル）を取得
-      const circleWidth = circle_canvas.clientWidth;
-      const circleHeight = circle_canvas.clientHeight;
-      const progressWidth = progress_canvas.clientWidth;
-      const progressHeight = progress_canvas.clientHeight;
 
-      // 画面クリア（setTransformが効いているので論理サイズで指定）
-      circle_ctx.clearRect(0, 0, circleWidth, circleHeight);
-      progress_ctx.clearRect(0, 0, progressWidth, progressHeight);
-
-      const circle_centerX = circleWidth / 2;
+      /*const circle_centerX = circleWidth / 2;
       const circle_centerY = circleHeight / 2;
       const radius = Math.min(circle_centerX, circle_centerY);
       const startAngle = -Math.PI / 2;
 
       const progress_centerY = progressHeight / 2;
       progress_ctx.lineWidth = progressHeight;
-      progress_ctx.strokeStyle = '#2A6A47';
+      progress_ctx.strokeStyle = '#2A6A47';*/
 
       if (timer_count === "up") {
         if (now_seconds >= total_seconds) {
@@ -775,21 +785,15 @@
           pausedElapsedTime = 0;
           return;
         } else {
-          let endAngle = startAngle + -(progress * Math.PI * 2);
-          circle_ctx.beginPath();
-          circle_ctx.moveTo(circle_centerX, circle_centerY);
-          circle_ctx.arc(circle_centerX, circle_centerY, radius, startAngle, endAngle, false);
-          circle_ctx.closePath();
-          circle_ctx.fillStyle = '#2A6A47';
-          circle_ctx.fill();
+          let upProgress = elapsedTime / total_seconds;
+          if (upProgress > 1.0) upProgress = 1.0;
 
-          let endX = progressWidth * (elapsedTime / total_seconds);
-          progress_ctx.beginPath();
-          progress_ctx.moveTo(0, progress_centerY);
-          progress_ctx.lineTo(endX, progress_centerY);
-          progress_ctx.stroke();
-          progress_ctx.closePath();
+          offset = (100 * Math.PI) * (1.0 - upProgress);
+          document.getElementById("circle").style.strokeDashoffset = offset;
 
+          let width = progressWidth * upProgress;
+
+          document.getElementById("progress").style.width = width + "px";
           now_seconds = parseInt(elapsedTime);
         }
       } else {
@@ -800,21 +804,11 @@
           pausedElapsedTime = 0;
           return;
         } else {
-          let endAngle = startAngle + (progress * Math.PI * 2);
-          circle_ctx.beginPath();
-          circle_ctx.moveTo(circle_centerX, circle_centerY);
-          circle_ctx.arc(circle_centerX, circle_centerY, radius, startAngle, endAngle, false);
-          circle_ctx.closePath();
-          circle_ctx.fillStyle = '#2A6A47';
-          circle_ctx.fill();
+          offset = (100 * Math.PI) * (1.0 - progress);
+          document.getElementById("circle").style.strokeDashoffset = offset;
 
-          let endX = progressWidth * progress;
-          progress_ctx.beginPath();
-          progress_ctx.moveTo(endX, progress_centerY);
-          progress_ctx.lineTo(0, progress_centerY);
-          progress_ctx.stroke();
-          progress_ctx.closePath();
-
+          let width = progressWidth * progress;
+          document.getElementById("progress").style.width = width + "px";
           now_seconds = total_seconds - parseInt(elapsedTime);
         }
       }
@@ -825,23 +819,7 @@
       animationId = requestAnimationFrame(draw);
     }
 
-    const dpr = window.devicePixelRatio || 1;
-
-    function resizeCanvases() {
-      // 円形Canvas
-      const circleRect = circle_canvas.getBoundingClientRect();
-      circle_canvas.width = Math.round(circleRect.width * dpr);
-      circle_canvas.height = Math.round(circleRect.height * dpr);
-      circle_ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // 帯Canvas
-      const progressRect = progress_canvas.getBoundingClientRect();
-      progress_canvas.width = Math.round(progressRect.width * dpr);
-      progress_canvas.height = Math.round(progressRect.height * dpr);
-      progress_ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    window.addEventListener("resize", resizeCanvases);
+    window.addEventListener("resize", () => progressWidth = parseFloat(window.getComputedStyle(document.getElementById("progressBackground")).getPropertyValue("width")));
   </script>
 </body>
 
