@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自分で作るタイマー</title>
+  <style>
+    :root {
+      color: white;
+      font-family: "Yu Gothic Ul", sans-serif;
+      user-select: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      --count_down_color: #FFDC87;
+      --count_down_hover_color: #F5CB69;
+      --count_down_border_color: #C5A574;
+      --count_up_color: #91DCFF;
+      --count_up_hover_color: #7AC8FF;
+      --count_up_border_color: #60AADE;
+      --circle_color: #FFDC87;
+      --circle_hover_color: #C5A574;
+      --circle_border_color: #C5A574;
+      --progress_color: #FFDC87;
+      --progress_hover_color: #F5CB69;
+      --progress_border_color: #C5A574;
+    }
+
+    body {
+      background-color: #CDEBFF;
+    }
+
+    button {
+      background: none;
+      border: none;
+    }
+
+    .disable {
+      display: none;
+    }
+
+    .button {
+      text-align: center;
+      font-size: 3vh;
+      font-weight: bold;
+      margin: 10px;
+    }
+
+    .button button:hover,
+    .timer_screen_control button:hover,
+    .timer_control button:hover {
+      background: #7AC8FF;
+    }
+
+    .button button,
+    .timer_control button {
+      text-align: center;
+      font-size: 2vh;
+      font-weight: bold;
+      background: #91DCFF;
+      color: #0F1946;
+      border-radius: 10px;
+      border-color: #5BA7DD;
+      padding: 5px;
+      width: 11vh;
+      height: 6vh;
+    }
+
+    #count_up_button {
+      border-top-right-radius: 0px;
+      border-bottom-right-radius: 0px;
+      background-color: var(--count_up_color);
+      border: 2px solid var(--count_up_border_color);
+      border-right: none;
+    }
+
+    #count_up_button:hover {
+      background-color: var(--count_up_hover_color);
+    }
+
+    #count_down_button {
+      border-top-left-radius: 0px;
+      border-bottom-left-radius: 0px;
+      background-color: var(--count_down_color);
+      border: 2px solid var(--count_down_border_color);
+      border-left: none;
+    }
+
+    #count_down_button:hover {
+      background-color: var(--count_down_hover_color);
+    }
+
+    .count_button {
+      text-align: center;
+      font-size: 3vh;
+      font-weight: bold;
+      position: absolute;
+      top: 25%;
+      right: 3%;
+    }
+
+    #background_count {
+      color: #0F1946;
+    }
+
+    .timer_text {
+      color: #0F1946;
+      text-align: center;
+      font-size: 12vh;
+      font-weight: bold;
+    }
+
+    .timer_text input {
+      color: #0F1946;
+      background: #CDEBFF;
+      text-align: center;
+      font-size: 10vh;
+      font-weight: bold;
+      width: 12vh;
+      height: 12vh;
+      box-sizing: border-box;
+      border: 0;
+      outline: 0;
+    }
+
+    .timer_text span {
+      font-size: 10vh;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    #reset_button {
+      position: absolute;
+      top: 50%;
+      right: 10%;
+    }
+
+    .control {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+    }
+
+    #music_button {
+      border: 5px solid #0F1946;
+      border-radius: 50%;
+    }
+
+    .progress_control {
+      position: absolute;
+      top: 25%;
+      left: 3%;
+    }
+
+    #circle_control_button,
+    #bar_control_button {
+      box-sizing: border-box;
+      width: 17vh;
+      margin: 15px;
+      display: block;
+    }
+
+    #circle_control_button {
+      background-color: var(--circle_color);
+      border: 2px solid var(--circle_border_color);
+    }
+
+    #circle_control_button:hover {
+      background-color: var(--circle_hover_color);
+    }
+
+    #bar_control_button {
+      background-color: var(--progress_color);
+      border: 2px solid var(--progress_border_color);
+    }
+
+    #bar_control_button:hover {
+      background-color: var(--progress_hover_color);
+    }
+
+    #timer_screen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .timer_control {
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .timer_control button {
+      color: #0F1946;
+      background: #91DCFF;
+      font-size: 10vh;
+      font-weight: bold;
+      width: 12vh;
+      height: 12vh;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .progress {
+      flex-direction: column;
+    }
+
+    .progress_background {
+      width: 98vw;
+      height: 6vh;
+      background-color: #0C3F72;
+      border-radius: 10px;
+      margin: 20px auto 0 auto;
+    }
+
+    .progress_bar {
+      width: 100%;
+      height: 100%;
+      background-color: #1C95D4;
+      border-radius: 10px;
+      transition: none;
+    }
+
+    .timer_circle {
+      position: relative;
+      width: 90vmin;
+      height: 90vmin;
+      margin: 0 auto;
+    }
+
+    #timer_svg {
+      width: 100%;
+      height: 100%;
+      vertical-align: middle;
+      transform: rotate(-90deg);
+      margin: 10px auto;
+      position: absolute;
+      flex-direction: column;
+    }
+
+    #timer_svg circle {
+      fill: none;
+      stroke-width: 100px;
+    }
+
+    .circle_background {
+      stroke: #0C3F72;
+    }
+
+    #timer_circle_progress {
+      stroke: #1C95D4;
+      /* 円の周の長さ */
+      stroke-dasharray: calc((50 * 2) * 3.14);
+      /* 点線を始める位置、どのぐらい消えさせるか */
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+
+    /* タイマー稼働中だけ進捗アニメーションを有効にする */
+    #timer_screen.timer-running .progress_bar {
+      transition: width 1s linear;
+    }
+
+    #timer_screen.timer-running #timer_circle_progress {
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer_screen_control img:nth-child(1) {
+      position: absolute;
+      right: 1%;
+      top: 1%;
+      margin-right: 60px
+    }
+
+    .timer_screen_control img:nth-child(2) {
+      position: absolute;
+      right: 1%;
+      top: 1%;
+    }
+
+    #timer_screen_text {
+      color: white;
+      text-align: center;
+      font-size: 38vw;
+      font-weight: bold;
+      max-width: 100%;
+      min-width: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="settings_screen" class="enable">
+    <div class="count_button button">
+      <p><span id="background_count">カウント</span></p>
+      <button id="count_up_button" class="count_button_off" type="button"
+        onclick="set_timer_count('up')">アップ</button><button id="count_down_button" class="count_button_on" type="button"
+        onclick="set_timer_count('down')">ダウン</button>
+    </div>
+    <div class="timer_control">
+      <button type="button" class="minute_button" onclick="a_up_timer('minute')">▲</button>
+      <button type="button" class="second_button" onclick="a_up_timer('second')">▲</button>
+    </div>
+    <div class="timer_text">
+      <input id="minute" type="number" value="0" max="59" min="0" autocomplete="off" />
+      <span>:</span>
+      <input id="second" type="number" value="0" max="59" min="0" autocomplete="off" />
+    </div>
+    <div class="timer_control">
+      <button type="button" class="minute_button" onclick="a_down_timer('minute')">▼</button>
+      <button type="button" class="second_button" onclick="a_down_timer('second')">▼</button>
+    </div>
+    <div class="button control">
+      <img src="music_on.svg" id="music_button" width="60px" height="60px" alt="通知音オンオフ" onclick="music_toggle()">
+      <img src="play2.svg" id="start_button" width="150px" height="150px" alt="スタート" onclick="timer_start()">
+      <img src="refresh.svg" id="reset_button" width="90px" height="90px" alt="リセット" onclick="reset()">
+    </div>
+    <div class="progress_control button">
+      <button type="button" id="circle_control_button" onclick="circle_control()">円グラフで表示</button>
+      <button type="button" id="bar_control_button" onclick="bar_control()">帯を表示</button>
+    </div>
+
+  </div>
+
+  <div id="timer_screen" class="disable">
+    <div class="timer_circle">
+      <svg id="timer_svg" viewBox="0 0 200 200">
+        <circle class="circle_background" cx="100" cy="100" r="50"></circle>
+        <circle id="timer_circle_progress" class="circle_progress" cx="100" cy="100" r="50"></circle>
+      </svg>
+    </div>
+    <div class="progress">
+      <div class="progress_background">
+        <div class="progress_bar"></div>
+      </div>
+    </div>
+    <div class="timer_screen_text">
+      <span id="timer_screen_text"></span>
+    </div>
+    <div class="timer_screen_control">
+      <img src="pause.svg" id="pause_button" width="48px" height="48px" alt="一時停止" onclick="pause()">
+      <img src="stop.svg" width="48px" height="48px" alt="停止" onclick="stop()">
+    </div>
+  </div>
+
+  <script>
+    let timer_count = "down";
+    let timer_interval = null;
+    let total_seconds = 0;
+    let now_seconds = 0;
+    let minute = 0;
+    let second = 0;
+    let pause_state = "running";
+    let pause_to = "";
+    let music = "on";
+
+    function set_timer_count(text) {
+      if (text === 'up' || text === 'down') {
+        timer_count = text;
+      } if (timer_count === 'up') {
+        document.getElementById("count_up_button").style.setProperty("--count_up_color", "#FFDC87");
+        document.getElementById("count_up_button").style.setProperty("--count_up_border_color", "#C5A574");
+        document.getElementById("count_up_button").style.setProperty("--count_up_hover_color", "#F5CB69");
+        document.getElementById("count_down_button").style.setProperty("--count_down_color", "#91DCFF");
+        document.getElementById("count_down_button").style.setProperty("--count_down_border_color", "#60AADE");
+        document.getElementById("count_down_button").style.borderLeft = "none";
+        document.getElementById("count_down_button").style.setProperty("--count_down_hover_color", "#7AC8FF");
+      } else {
+        document.getElementById("count_up_button").style.setProperty("--count_up_color", "#91DCFF");
+        document.getElementById("count_up_button").style.setProperty("--count_up_border_color", "#60AADE");
+        document.getElementById("count_up_button").style.setProperty("--count_up_hover_color", "#7AC8FF");
+        document.getElementById("count_up_button").style.borderRight = "none";
+        document.getElementById("count_down_button").style.setProperty("--count_down_color", "#FFDC87");
+        document.getElementById("count_down_button").style.setProperty("--count_down_border_color", "#C5A574");
+        document.getElementById("count_down_button").style.setProperty("--count_down_hover_color", "#F5CB69");
+      }
+    }
+
+    // 画面の入力欄（Input）の数値を最新の変数と同期する関数
+    function update_settings_display(total) {
+      document.getElementById("minute").value = minute;
+      document.getElementById("second").value = second;
+      now_seconds = minute * 60 + second;
+      if (total === "total") {
+        total_seconds = minute * 60 + second;
+      }
+    }
+
+    function update_timer_display() {
+      document.getElementById("timer_screen_text").textContent = minute.toString().padStart(2, '0') + ":" + second.toString().padStart(2, '0');
+      document.querySelector(".progress_bar").style.width = (now_seconds / total_seconds) * 100 + "%";
+      document.querySelector("#timer_circle_progress").style.strokeDashoffset = offset;
+    }
+
+    // 入力欄から現在の数値を読み込む関数
+    function load_settings_inputs(total) {
+      minute = parseInt(document.getElementById("minute").value) || 0;
+      second = parseInt(document.getElementById("second").value) || 0;
+      now_seconds = minute * 60 + second;
+      if (total === "total") {
+        total_seconds = now_seconds;
+      }
+    }
+
+    function a_up_timer(up_time) {
+      load_settings_inputs("total"); // 現在の入力を取得
+      switch (up_time) {
+        case 'minute': minute++; break;
+        case 'second': second++; break;
+      }
+      update_settings_display("total"); // 画面を更新
+    }
+
+    function a_down_timer(down_time) {
+      load_settings_inputs("total"); // 現在の入力を取得
+      switch (down_time) {
+        case 'minute': if (minute > 0) minute--; break;
+        case 'second': if (second > 0) second--; break;
+      }
+      update_settings_display("total"); // 画面を更新
+    }
+
+    const getLength = radius => (radius * 2) * 3.14;//関数 "円の周の長さを計算する"
+    const getStep = (length, time) => length / time;//関数 "1秒あたりの移動距離を計算する"
+
+    let offset = 0;
+
+    function timer() {
+      if (timer_count === "down") {
+        // ダウンカウント処理
+        if (minute === 0 && second === 0) {
+          clearInterval(timer_interval);
+          timer_interval = null;
+          document.querySelector("#timer_screen_text").style.color = "red";
+          if (music === "on") {
+            audio = new Audio('alarm.mp3');
+            audio.play();
+          }
+          document.getElementById("timer_screen").classList.remove("timer-running");
+          return;
+        }
+
+        if (second > 0) {
+          second--;
+          offset = offset + getStep(getLength(50), total_seconds);
+        } else {
+          second = 59;
+          offset = offset + getStep(getLength(50), total_seconds);
+          if (minute > 0) {
+            minute--;
+          }
+        }
+        now_seconds = minute * 60 + second;
+      } else {
+        // アップカウント処理
+        second++;
+        offset = offset - getStep(getLength(50), total_seconds);
+        if (second >= 60) {
+          second = 0;
+          minute++;
+        }
+
+        now_seconds = minute * 60 + second;
+        if (now_seconds > total_seconds) {
+          clearInterval(timer_interval);
+          timer_interval = null;
+          document.querySelector("#timer_screen_text").style.color = "red";
+          if (music === "on") {
+            audio = new Audio('alarm.mp3');
+            audio.play();
+          }
+          document.getElementById("timer_screen").classList.remove("timer-running");
+          return;
+        }
+      }
+      update_timer_display();
+    }
+
+    // タイマー開始
+    function timer_start() {
+      if (timer_interval !== null) return; // 二重起動を防止
+
+      // 手入力された値も含めて設定を読み込み、合計時間を確定する
+      load_settings_inputs("total");
+      if (total_seconds <= 0) return;
+
+      // 前回の実行状態を解除。初期位置への移動中はアニメーションさせない
+      document.getElementById("timer_screen").classList.remove("timer-running");
+      document.getElementById("timer_circle_progress").style.removeProperty("transition");
+      document.querySelector(".progress_bar").style.removeProperty("transition");
+
+      document.body.style.backgroundColor = "#141E42";
+      document.querySelector("#timer_screen_text").style.color = "white";
+      up_count_reset = "true";
+
+      if (timer_count === "up") {
+        // アップカウントは 00:00 から開始
+        minute = 0;
+        second = 0;
+        now_seconds = 0;
+        offset = getLength(50);
+        document.querySelector(".progress_bar").style.width = "0%";
+        document.getElementById("timer_circle_progress").style.strokeDashoffset = offset;
+      } else {
+        // ダウンカウントは満タンの状態から開始
+        offset = 0;
+        document.querySelector(".progress_bar").style.width = "100%";
+        document.getElementById("timer_circle_progress").style.strokeDashoffset = 0;
+      }
+
+      // transition が無効な状態で、表示文字と進捗の初期位置を揃える
+      update_timer_display();
+
+      document.querySelector("#settings_screen").classList.replace("enable", "disable");
+      document.getElementById("timer_screen").classList.replace("disable", "enable");
+
+      // 初期表示が描画された次のフレームからアニメーションを許可する
+      requestAnimationFrame(() => {
+        document.getElementById("timer_screen").classList.add("animation");
+        timer_interval = setInterval(timer, 1000);
+      });
+    }
+
+    // リセット
+    function reset() {
+      minute = 0;
+      second = 0;
+      update_settings_display("total");
+      document.getElementById("timer_svg").classList.remove("disable");
+      document.getElementById("circle_control_button").style.setProperty("--circle_color", "#FFDC87");
+      document.getElementById("circle_control_button").style.setProperty("--circle_hover_color", "#F5CB69");
+      document.getElementById("circle_control_button").style.setProperty("--circle_border_color", "#C5A574");
+      document.querySelector(".progress").classList.remove("disable");
+      document.getElementById("bar_control_button").style.setProperty("--progress_color", "#FFDC87");
+      document.getElementById("bar_control_button").style.setProperty("--progress_hover_color", "#F5CB69");
+      document.getElementById("bar_control_button").style.setProperty("--progress_border_color", "#C5A574");
+    }
+
+    function stop() {
+      document.getElementById("timer_screen").classList.remove("timer-running");
+      document.querySelector("#settings_screen").classList.replace("disable", "enable");
+      document.querySelector("#timer_screen").classList.replace("enable", "disable");
+      document.body.style.backgroundColor = "#CDEBFF";
+      clearInterval(timer_interval);
+      timer_interval = null;
+    }
+
+    function pause() {
+      if (pause_state === "running") {
+        document.getElementById("pause_button").setAttribute("src", "play.svg");
+        pause_state = "paused";
+        pause_to = "pause";
+        document.getElementById("timer_screen").classList.remove("timer-running");
+        clearInterval(timer_interval);
+        timer_interval = null;
+      } else {
+        document.getElementById("pause_button").setAttribute("src", "pause.svg");
+        pause_state = "running";
+        pause_to = "running";
+        document.getElementById("timer_screen").classList.add("timer-running");
+        timer_interval = setInterval(timer, 1000);
+      }
+    }
+
+    document.querySelector('.second_button').addEventListener('wheel', (event) => {
+      if (event.deltaY > 0) {
+        a_down_timer("second");
+      } else {
+        a_up_timer("second");
+      }
+    }, { passive: true });
+    document.querySelector('.minute_button').addEventListener('wheel', (event) => {
+      if (event.deltaY > 0) {
+        a_down_timer("minute");
+      } else {
+        a_up_timer("minute");
+      }
+    }, { passive: true });
+
+    function circle_control() {
+      let state = window.getComputedStyle(document.querySelector("#timer_svg")).display;
+      if (state === "none") {
+        document.getElementById("timer_svg").classList.toggle("disable");
+        document.getElementById("circle_control_button").style.setProperty("--circle_color", "#FFDC87");
+        document.getElementById("circle_control_button").style.setProperty("--circle_hover_color", "#F5CB69");
+        document.getElementById("circle_control_button").style.setProperty("--circle_border_color", "#C5A574");
+      } else {
+        document.querySelector("#timer_svg").classList.toggle("disable");
+        document.getElementById("circle_control_button").style.setProperty("--circle_color", "#91DCFF");
+        document.getElementById("circle_control_button").style.setProperty("--circle_hover_color", "#7AC8FF");
+        document.getElementById("circle_control_button").style.setProperty("--circle_border_color", "#60AADE");
+      }
+    }
+
+    function bar_control() {
+      let state = window.getComputedStyle(document.querySelector(".progress")).display;
+      if (state === "none") {
+        document.querySelector(".progress").classList.toggle("disable");
+        document.getElementById("bar_control_button").style.setProperty("--progress_color", "#FFDC87");
+        document.getElementById("bar_control_button").style.setProperty("--progress_hover_color", "#F5CB69");
+        document.getElementById("bar_control_button").style.setProperty("--progress_border_color", "#C5A574");
+      } else {
+        document.querySelector(".progress").classList.toggle("disable");
+        document.getElementById("bar_control_button").style.setProperty("--progress_color", "#91DCFF");
+        document.getElementById("bar_control_button").style.setProperty("--progress_hover_color", "#7AC8FF");
+        document.getElementById("bar_control_button").style.setProperty("--progress_border_color", "#60AADE");
+      }
+    }
+
+    function music_toggle() {
+      if (music === "on") {
+        music = "off";
+        document.getElementById("music_button").setAttribute("src", "music_off.svg");
+      } else {
+        music = "on";
+        document.getElementById("music_button").setAttribute("src", "music_on.svg");
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>circle_tameshi</title>
+  <style>
+    svg {
+      fill: none;
+      stroke: lightgreen;
+      stroke-width: 80px;
+      vertical-align: middle;
+      stroke-dasharray: calc((40 * 2) * 3.14);
+      /* 円の周の長さ。つまるところですね、実線の円を描くためのものです。 */
+      stroke-dashoffset: 0;
+      /* 点線を始める位置。3時の位置から始まるようで、反時計回りにどんどん消えていきます。 */
+    }
+  </style>
+</head>
+
+<body>
+  <svg height="100" width="100" id="svg001">
+    <circle cx="50" cy="50" r="40" />
+  </svg>
+  <script>
+    const count_down = (targetElement, time) => {
+      let offset = 0
+
+      const timer = setInterval(() => {
+        offset = offset + getStep(getLength(40), time)//1秒あたりの移動距離を計算して、offsetに足していく
+
+        targetElement.style.strokeDashoffset = offset//offsetをスタイルに反映させる
+
+        if (offset === getLength(40)) clearInterval(timer)
+      }, 1000)//1秒ごとに実行する
+
+      const getLength = radius => (radius * 2) * 3.14//関数 "円の周の長さを計算する"
+      const getStep = (length, time) => length / time//関数 "1秒あたりの移動距離を計算する"
+    }
+
+    count_down(document.querySelector('#svg001'), 60)
+  </script>
+</body>
+
+</html>

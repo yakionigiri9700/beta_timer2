@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My MD3 Website</title>
+
+  <!-- 1. Google Fonts と Material Symbols (アイコン) の読み込み -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+  <!-- 2. Material Web (Google公式コンポーネント) の読み込み -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "https://esm.run/@material/web/"
+      }
+    }
+  </script>
+  <script type="module">
+    import '@material/web/all.js';
+    import { styles as typescaleStyles } from '@material/web/typography/md-typescale-styles.js';
+    document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
+  </script>
+
+  <!-- 自作のCSSファイル -->
+  <style>
+    /* style.css */
+    :root {
+      margin: 0;
+      /* MD3のカラーパレット（ベースカラーを紫系にした例） */
+      --md-sys-color-primary: #6750A4;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #EADDFF;
+      --md-sys-color-on-primary-container: #21005D;
+
+      /* 背景とカードの色 */
+      --md-sys-color-background: #FEF7FF;
+      --md-sys-color-surface-container: #F3EDF7;
+      --md-sys-color-on-surface: #1D1B20;
+      --md-sys-color-outline-variant: #CAC4D0;
+
+      /* フォント設定 */
+      --md-ref-typeface-brand: 'Noto Sans JP', sans-serif;
+      --md-ref-typeface-plain: 'Noto Sans JP', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--md-ref-typeface-plain);
+      background-color: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    /* サンプルサイトのようなプロジェクトカードのスタイル */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .md3-card {
+      background-color: var(--md-sys-color-surface-container);
+      border-radius: 24px;
+      /* MD3特有の大きめの角丸 */
+      padding: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .md3-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    #circle {
+      stroke-dasharray: calc((50 * 2) * 3.14);
+      stroke-dashoffset: 0;
+    }
+
+    #circleSvg {
+      transform: rotate(-90deg);
+    }
+  </style>
+</head>
+
+<body>
+
+  <body>
+    <div class="project-grid">
+
+      <!-- カード1 -->
+      <div class="md3-card">
+        <h2 class="md-typescale-headline-small" style="margin-top: 0;">プロジェクト名</h2>
+        <p class="md-typescale-body-medium">
+          ここにプロジェクトの説明文が入ります。角丸の大きなカードと、淡い背景色の組み合わせがMaterial Design 3の特徴です。
+        </p>
+
+        <!-- タグ（チップ）の配置 -->
+        <div class="chip-group">
+          <md-assist-chip label="HTML / CSS"></md-assist-chip>
+          <md-assist-chip label="Material 3"></md-assist-chip>
+        </div>
+
+        <!-- ボタンの配置 -->
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px;">
+          <md-outlined-button>詳細を見る</md-outlined-button>
+          <md-filled-button>
+            <md-icon slot="icon">open_in_new</md-icon>
+            デモを開く
+          </md-filled-button>
+        </div>
+      </div>
+      <md-filled-tonal-button>こんにちは</md-filled-tonal-button>
+    </div>
+
+    <div>
+      <svg id="circleSvg" viewBox="0 0 200 200">
+        <circle id="circle" cx="100" cy="100" r="50" stroke="purple" fill="transparent" />
+      </svg>
+    </div>
+
+
+    <script>
+      let timer_count = "down";
+      let lastTimeStamp = 0;
+      let canvasStartTime = null;
+      let pausedElapsedTime = 0;
+      let offset = 0;
+      const getLength = radius => (radius * 2) * Math.PI; // 関数 "円の周の長さを計算する"
+      const getStep = (length, time) => length / time;//関数 "移動距離を計算する"
+
+      function draw(timestamp) {
+        lastTimeStamp = timestamp;
+        if (!canvasStartTime) canvasStartTime = timestamp - (pausedElapsedTime * 1000);
+
+        let elapsedTime = (timestamp - canvasStartTime) / 1000;// 経過秒数を計算
+        let progress = 1.0 - (elapsedTime / total_seconds);// ダウンの時の割合
+        if (progress < 0) progress = 0;
+
+        if (timer_count === "up") {
+
+        } else {
+          if (now_seconds <= 0) {
+            alert("終わり");
+            canvasStartTime = null;
+            pausedElapsedTime = 0;
+            return;
+          } else {
+            offset = (100 * Math.PI) * progress;
+            document.getElementById("circle").style.strokeDashoffset = offset;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      function timer_start(time) {
+        total_seconds = time;
+        now_seconds = time;
+        requestAnimationFrame(draw);
+      }
+    </script>
+  </body>
+
+</html>
