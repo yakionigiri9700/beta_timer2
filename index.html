@@ -331,10 +331,10 @@
     .menu {
       padding: 5px;
       margin: 0 auto;
-      --md-filled-icon-button-container-width: 188px;
+      --md-filled-icon-button-container-width: 128px;
       --md-filled-icon-button-container-height: 96px;
-      --md-filled-tonal-icon-button-container-width: 64px;
-      --md-filled-tonal-icon-button-container-height: 96px;
+      --md-filled-tonal-icon-button-container-width: 72px;
+      --md-filled-tonal-icon-button-container-height: 56px;
       --md-filled-icon-button-icon-size: 32px;
     }
 
@@ -345,8 +345,6 @@
 
     #start_icon {
       font-size: 32px;
-      padding-left: 48px;
-      padding-right: 12px;
     }
 
     .menu_label {
@@ -515,10 +513,9 @@
       <md-filled-tonal-icon-button id="music_button" onclick="music_toggle()">
         <span class="material-symbols-rounded" id="music_icon">music_note</span>
       </md-filled-tonal-icon-button>
-      <md-filled-button id="start_button" onclick="timer_start()">
+      <md-filled-icon-button id="start_button" onclick="timer_start()">
         <span class="material-symbols-rounded" id="start_icon">play_arrow</span>
-        <span class="menu_label">開始</span>
-      </md-filled-button>
+      </md-filled-icon-button>
       <md-filled-tonal-icon-button id="reset_button" onclick="reset()">
         <span class="material-symbols-rounded" id="reset_icon">refresh</span>
       </md-filled-tonal-icon-button>
