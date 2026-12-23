@@ -791,16 +791,6 @@
       let progress = 1.0 - (elapsedTime / total_seconds);// ダウンの時の割合
       if (progress < 0) progress = 0;
 
-
-      /*const circle_centerX = circleWidth / 2;
-      const circle_centerY = circleHeight / 2;
-      const radius = Math.min(circle_centerX, circle_centerY);
-      const startAngle = -Math.PI / 2;
- 
-      const progress_centerY = progressHeight / 2;
-      progress_ctx.lineWidth = progressHeight;
-      progress_ctx.strokeStyle = '#2A6A47';*/
-
       if (timer_count === "up") {
         if (now_seconds >= total_seconds) {
           document.getElementById("timer_screen_text").classList.add("red");
