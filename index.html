@@ -349,6 +349,10 @@
       padding-right: 12px;
     }
 
+    .menu_label {
+      border-radius-right: 48px;
+    }
+
     #progressBackground {
       width: var(--progress_canvas_width);
       height: var(--progress_canvas_height);
@@ -510,7 +514,7 @@
       </md-filled-tonal-icon-button>
       <md-filled-button id="start_button" onclick="timer_start()">
         <span class="material-symbols-rounded" id="start_icon">play_arrow</span>
-        開始
+        <span class="menu_label">開始</span>
       </md-filled-button>
       <md-filled-tonal-icon-button id="reset_button" onclick="reset()">
         <span class="material-symbols-rounded" id="reset_icon">refresh</span>
