@@ -491,11 +491,11 @@
         <md-filled-tonal-button id="circle_control_button" onclick="circle_control()">円グラフで表示</md-filled-tonal-button>
         <label>
           円グラフで表示
-          <md-switch show-only-selected-icon id="circle_control_button" onclick="circle_control()"></md-switch>
+          <md-switch selected show-only-selected-icon id="circle_control_button" onclick="circle_control()"></md-switch>
         </label>
         <label>
           帯を表示
-          <md-switch show-only-selected-icon id="bar_control_button" onclick="bar_control()"></md-switch>
+          <md-switch selected show-only-selected-icon id="bar_control_button" onclick="bar_control()"></md-switch>
         </label>
       </div>
       <div class="center">
@@ -777,7 +777,7 @@
       const btn = document.getElementById("circle_control_button");
 
       cir.classList.toggle("disable");
-      btn.classList.toggle("count_button_off");
+      btn.toggleAttribute("selected")
       document.getElementById("timer_screen").classList.toggle("flex-end");
     }
 
@@ -786,7 +786,7 @@
       const btn = document.getElementById("bar_control_button");
 
       progress.classList.toggle("disable");
-      btn.classList.toggle("count_button_off");
+      btn.toggleAttribute("selected");
     }
 
     function music_toggle() {
