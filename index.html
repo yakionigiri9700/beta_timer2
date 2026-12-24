@@ -92,7 +92,7 @@
       width: 100dvw;
       height: 100dvh;
       font-weight: bold;
-      overflow:scroll;
+      overflow: scroll;
     }
 
     /*.header {
@@ -813,6 +813,7 @@
       if (timer_count === "up") {
         if (now_seconds >= total_seconds) {
           document.getElementById("timer_screen_text").classList.add("red");
+          document.getElementById("pause_button").setAttribute("disabled", "disabled");
           if (music === "on") audio.play();
           canvasStartTime = null;
           pausedElapsedTime = 0;
